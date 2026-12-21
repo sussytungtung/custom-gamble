@@ -1,3 +1,4 @@
+
 package dev.customgamble;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -9,7 +10,7 @@ import dev.customgamble.ui.GambleScreen;
 import dev.customgamble.util.Config;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -29,7 +30,8 @@ public final class CustomGambleClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         CONFIG.load();
-        openKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+
+        openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.customgamble.open",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT_SHIFT,
@@ -38,15 +40,17 @@ public final class CustomGambleClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openKey.consumeClick()) {
-                if (client.screen == null) client.setScreen(new GambleScreen());
+                if (client.screen == null) {
+                    client.setScreen(new GambleScreen());
+                }
             }
+
             GIVEAWAYS.tick();
             BLACKJACK.tick();
             AUCTION.tick(client);
             TWITCH.tick();
         });
 
-        // Minecraft chat is the source for Donut SMP auction bids.
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             String line = message.getString();
             AUCTION.onMinecraftChat(line);
@@ -61,6 +65,11 @@ public final class CustomGambleClient implements ClientModInitializer {
 
     public static void status(String message) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null) mc.player.displayClientMessage(Component.literal("[Custom Gamble] " + message), false);
+
+        if (mc.player != null) {
+            mc.player.sendSystemMessage(
+                    Component.literal("[Custom Gamble] " + message)
+            );
+        }
     }
 }
