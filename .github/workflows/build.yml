@@ -1,0 +1,60 @@
+
+name: Build Custom Gamble
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: "26.1.2"
+            loader: "0.18.4"
+            fabric: "0.155.5+26.1.2"
+          - minecraft: "26.2"
+            loader: "0.18.4"
+            fabric: "0.161.2+26.2"
+          - minecraft: "26.3"
+            loader: "0.19.3"
+            fabric: "0.170.0+26.3"
+          - minecraft: "26.4.1"
+            loader: "0.20.1"
+            fabric: "0.170.0+26.4.1"
+
+    name: Build Minecraft ${{ matrix.minecraft }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.7.1"
+
+      - name: Build mod
+        run: gradle build
+        env:
+          MINECRAFT_VERSION: ${{ matrix.minecraft }}
+          LOADER_VERSION: ${{ matrix.loader }}
+          FABRIC_VERSION: ${{ matrix.fabric }}
+
+      - name: Upload mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: Custom-Gamble-MC-${{ matrix.minecraft }}
+          path: build/libs/*.jar
