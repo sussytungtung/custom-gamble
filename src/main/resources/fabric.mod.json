@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "customgamble",
+  "version": "${version}",
+  "name": "Custom Gamble",
+  "description": "Client-side streamer utilities: overview, giveaways, blackjack, HUD, tools, themes, settings, and local auction podium.",
+  "authors": ["Custom Gamble"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.customgamble.CustomGambleClient"]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

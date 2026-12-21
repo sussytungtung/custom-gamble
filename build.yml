@@ -1,0 +1,56 @@
+name: Build all Minecraft 26.x targets
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Minecraft ${{ matrix.minecraft }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: "26.1.2"
+            loader: "0.18.4"
+            fabric_api: "0.155.5+26.1.2"
+          - minecraft: "26.2"
+            loader: "0.18.4"
+            fabric_api: "0.161.2+26.2"
+          - minecraft: "26.3"
+            loader: "0.19.3"
+            fabric_api: "0.170.0+26.3"
+          - minecraft: "26.4.1"
+            loader: "0.20.1"
+            fabric_api: "0.170.0+26.4.1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.7.1'
+
+      - name: Build mod for Minecraft ${{ matrix.minecraft }}
+        run: >
+          gradle build
+          -Pminecraft_version=${{ matrix.minecraft }}
+          -Ploader_version=${{ matrix.loader }}
+          -Pfabric_api_version='${{ matrix.fabric_api }}'
+
+      - name: Upload versioned mod JAR
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: custom-gamble-mc-${{ matrix.minecraft }}
+          path: build/libs/*.jar
+          if-no-files-found: error
